@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qonşu, çay qoy! 🇦🇿</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{min-height:100vh;text-align:center;color:#16324a;padding:12px;overflow-x:hidden;
+background:linear-gradient(180deg,#4fc3f7 0 42%,#ffe0a3 42% 68%,#7ac74f 68%)}
+body:before{content:"☁️        ☁️             ☁️";position:fixed;top:18px;left:0;width:100%;font-size:42px;animation:cloud 18s linear infinite alternate}
+@keyframes cloud{to{transform:translateX(45px)}}
+.house{font-size:58px;margin-top:48px;text-shadow:0 5px 0 rgba(0,0,0,.15)}
+h1{font-size:40px;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.sub{color:#fff;font-weight:bold;margin:5px 0 12px;text-shadow:0 2px 3px rgba(0,0,0,.3)}
+.flag{height:10px;max-width:580px;margin:auto;border-radius:10px;background:linear-gradient(90deg,#0092c7 33%,#ef3340 33% 66%,#509e2f 66%)}
+.box{background:rgba(255,255,255,.97);max-width:580px;margin:12px auto;border-radius:26px;padding:18px;box-shadow:0 14px 35px rgba(0,0,0,.25)}
+.stats{display:flex;justify-content:space-between;font-weight:bold;flex-wrap:wrap;gap:6px}
+.region{background:#ef3340;color:#fff;display:inline-block;padding:7px 16px;border-radius:30px;font-weight:bold;margin:12px 0}
+.scene{display:flex;justify-content:center;align-items:end;gap:18px}
+.guest{font-size:78px;animation:bounce 1s infinite alternate}
+.samovar{font-size:58px;position:relative}
+.samovar:after{content:"💨";position:absolute;top:-34px;left:16px;font-size:28px;animation:smoke 1.6s infinite}
+@keyframes smoke{to{transform:translateY(-22px);opacity:0}}
+@keyframes bounce{to{transform:translateY(-10px)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.speech{background:#fff3cd;border:2px dashed #e6a817;border-radius:16px;padding:12px;margin:10px 0;font-weight:bold;min-height:52px}
+.table{background:linear-gradient(#b5651d,#8b4513);color:#fff;border-radius:16px;padding:10px;margin-top:8px}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+button{border:0;border-radius:16px;padding:15px 5px;font-size:16px;font-weight:bold;cursor:pointer;background:#eef7ff;box-shadow:0 4px 0 #b9d6ea;transition:.15s}
+button:hover{transform:scale(1.06) rotate(-1deg)}
+button:active{transform:translateY(3px);box-shadow:none}
+.big{background:#509e2f;color:#fff;box-shadow:0 5px 0 #35701d;width:100%;font-size:20px;margin-top:12px}
+.blue{background:#0092c7;box-shadow:0 5px 0 #006b91}
+.progress{height:14px;background:#ddd;border-radius:20px;overflow:hidden;margin:10px 0}
+#bar{height:100%;width:100%;background:linear-gradient(90deg,#ef3340,#ff9800);transition:width 1s linear}
+#msg{min-height:30px;font-weight:bold;margin-top:10px;font-size:18px}
+.fly{position:fixed;font-size:44px;pointer-events:none;animation:fly 1s forwards;z-index:9}
+@keyframes fly{to{transform:translateY(-170px) scale(1.7) rotate(20deg);opacity:0}}
+.confetti{position:fixed;top:-20px;font-size:26px;animation:fall 2.5s forwards;z-index:9}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+@media(max-width:480px){h1{font-size:33px}.guest{font-size:64px}button{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="house">🏡 🌳 🪑</div>
+<h1>☕ Qonşu, çay qoy!</h1>
+<p class="sub">🇦🇿 Milli Azərbaycan Oyunu</p>
+<div class="flag"></div>
+
+<div class="box" id="box">
+  <div class="stats">
+    <span>⭐ <b id="score">0</b></span><span>🏠 Level <b id="level">1</b></span>
+    <span>❤️ <b id="lives">3</b></span><span>⏰ <b id="time">60</b>s</span>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="region" id="region">📍 Bakı həyəti</div>
+
+  <div class="scene">
+    <div class="guest" id="guest">👵</div>
+    <div class="samovar">🫖</div>
+    <div style="font-size:46px">🌿</div>
+  </div>
+
+  <div class="speech" id="speech">Qapı döyülür... Başla düyməsini bas!</div>
+  <div>Sifariş: <b id="order">-</b></div>
+  <div class="table">🍽️ Süfrə: <span id="tray" style="font-size:28px"></span></div>
+
+  <div class="items" id="items"></div>
+  <div id="msg"></div>
+  <button class="big" onclick="startGame()">▶ Oyuna Başla</button>
+  <button class="big blue" onclick="toggleMusic()" id="musicBtn">🎵 Musiqi: Bağlı</button>
+</div>
+
+<script>
+const regions=[
+ {name:"📍 Bakı həyəti",items:["cay","qend","limon","murebbe","sekerbura","paxlava"]},
+ {name:"📍 Şəki",items:["cay","qend","halva","piti","limon","murebbe"]},
+ {name:"📍 Lənkəran",items:["cay","levengi","limon","murebbe","qend","paxlava"]},
+ {name:"📍 Gəncə",items:["cay","qend","sekerbura","halva","limon","murebbe"]},
+ {name:"🌱 Novruz",items:["cay","qogal","sekerbura","paxlava","semeni","qend"]},
+ {name:"💍 Toy səviyyəsi",items:["cay","samovar","paxlava","sekerbura","qogal","murebbe"]}
+];
+const all={cay:["☕","Çay"],qend:["🍬","Qənd"],limon:["🍋","Limon"],murebbe:["🍒","Mürəbbə"],
+sekerbura:["🥟","Şəkərbura"],paxlava:["🍯","Paxlava"],halva:["🍮","Halva"],piti:["🍲","Piti"],
+levengi:["🐟","Ləvəngi"],qogal:["🫓","Qoğal"],semeni:["🌱","Səməni"],samovar:["🫖","Samovar"]};
+const guests=[["👵","Nənə","Tünd çay qoy, açıq olmasın!"],["🧕","Xala","Mən içmirəm... bir stəkan olar."],
+["👴","Dayı","Qəndsiz çay olar?"],["👦","Uşaq","Şəkərburaaa!"],
+["👩","Qonşu","5 dəqiqəlik gəlmişəm!"],["🤵","Bəy","Toydu, tələs ay qonşu!"]];
+
+let score=0,level=1,lives=3,time=60,timer,order=[],step=0,playing=false;
+let audio,musicOn=false,musicTimer,note=0;
+const melody=[440,523,587,659,587,523,494,440,392,440,523,440];
+
+function tone(f,d=.18,v=.12){
+ audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+ if(audio.state==="suspended")audio.resume();
+ const o=audio.createOscillator(),g=audio.createGain();
+ o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(audio.destination);
+ g.gain.setValueAtTime(v,audio.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);
+ o.start();o.stop(audio.currentTime+d);
+}
+function toggleMusic(){
+ musicOn=!musicOn;
+ musicBtn.textContent=musicOn?"🎵 Musiqi: Açıq":"🎵 Musiqi: Bağlı";
+ clearInterval(musicTimer);
+ if(musicOn)musicTimer=setInterval(()=>tone(melody[note++%melody.length],.35,.06),380);
+}
+const region=()=>regions[Math.min(Math.floor((level-1)/2),5)];
+function render(){
+ items.innerHTML=region().items.map(id=>`<button onclick="pick('${id}',event)">${all[id][0]}<br>${all[id][1]}</button>`).join("");
+ document.getElementById("region").textContent=region().name;
+}
+function newGuest(){
+ const g=guests[Math.floor(Math.random()*guests.length)];
+ guest.textContent=g[0];speech.textContent=g[1]+": "+g[2];render();
+ order=[...region().items].sort(()=>Math.random()-.5).slice(0,Math.min(2+Math.ceil(level/2),5));
+ step=0;tray.textContent="";
+ document.getElementById("order").textContent=order.map(id=>all[id][0]+" "+all[id][1]).join(" → ");
+}
+function pick(id,e){
+ if(!playing)return;
+ if(id===order[step]){
+  const s=document.createElement("span");s.className="fly";s.textContent=all[id][0];
+  s.style.left=e.clientX+"px";s.style.top=e.clientY+"px";document.body.appendChild(s);
+  setTimeout(()=>s.remove(),1000);
+  tray.textContent+=all[id][0];step++;score+=10;tone(720);msg.textContent="Əhsən! 👍";
+  if(step===order.length){
+   score+=50;level++;time+=5;tone(980,.35);
+   for(let i=0;i<35;i++){const c=document.createElement("span");c.className="confetti";
+   c.textContent=["🎉","⭐","☕","🇦🇿"][i%4];c.style.left=Math.random()*100+"vw";
+   document.body.appendChild(c);setTimeout(()=>c.remove(),2800)}
+   speech.textContent="Əhsən, ev sahibisən! 😍 +5 saniyə";msg.textContent="Qonaq razı qaldı! +50 ⭐";
+   setTimeout(newGuest,900);
+  }
+ }else{
+  score=Math.max(0,score-5);lives--;tone(170,.3);
+  box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake");
+  msg.textContent="Ay qonşu, bu nədi? ❤️ -1";
+  if(lives<=0)end("Canların bitdi! Qonaqlar küsdü 😄");
+ }
+ update();
+}
+function update(){
+ document.getElementById("score").textContent=score;
+ document.getElementById("level").textContent=level;
+ document.getElementById("lives").textContent=lives;
+ document.getElementById("time").textContent=time;
+ document.getElementById("bar").style.width=Math.max(0,time/60*100)+"%";
+}
+function end(t){
+ clearInterval(timer);playing=false;tone(300,.5);speech.textContent=t;
+ msg.innerHTML="🏆 Final xalın: "+score+"<br>"+
+ (score>=500?"☕👑 Çay ustasısan!":score>=250?"⭐ Yaxşı ev sahibisən!":"Bir az da məşq elə, qonşu!");
+}
+function startGame(){
+ score=0;level=1;lives=3;time=60;playing=true;tone(600);
+ if(!musicOn)toggleMusic();
+ newGuest();update();clearInterval(timer);
+ timer=setInterval(()=>{time--;update();if(time<=5&&time>0)tone(1050,.08);
+ if(time<=0)end("Vaxt bitdi! Qonaqlar getdi 😄")},1000);
+}
+const guest=document.getElementById("guest"),speech=document.getElementById("speech"),
+tray=document.getElementById("tray"),msg=document.getElementById("msg"),
+box=document.getElementById("box"),items=document.getElementById("items"),
+musicBtn=document.getElementById("musicBtn");
+render();update();
+</script>
+</body>
+</html>
